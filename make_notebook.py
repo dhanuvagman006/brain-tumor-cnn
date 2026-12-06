@@ -51,7 +51,7 @@ md("## 5. Train (≈ 25–45 min on a T4)\nAll hyper-parameters are CLI flags �
 code("!python src/train.py --epochs 60 --batch 32 --lr 1e-3 --out outputs")
 
 md("## 6. Evaluate on the held-out test set (with and without test-time augmentation)")
-code("!python src/evaluate.py --tta --out outputs")
+code("!python src/evaluate.py --tta --model_dir outputs --out outputs")
 code("""
 from IPython.display import Image, display
 for f in ['training_curves.png', 'confusion_matrix_tta.png', 'roc_curves_tta.png']:
@@ -60,7 +60,7 @@ for f in ['training_curves.png', 'confusion_matrix_tta.png', 'roc_curves_tta.png
 
 md("## 7. Explainability — Grad-CAM on random test scans")
 code("""
-!python src/predict.py --gallery 16 --out outputs/predictions
+!python src/predict.py --gallery 16 --model_dir outputs --out outputs/predictions
 display(Image('outputs/predictions/gradcam_gallery.png', width=900))
 """)
 
@@ -68,7 +68,7 @@ md("## 8. Try your own MRI scan")
 code("""
 up = files.upload()
 for name in up:
-    !python src/predict.py "{name}" --out outputs/predictions
+    !python src/predict.py "{name}" --model_dir outputs --out outputs/predictions
     display(Image(f"outputs/predictions/{os.path.splitext(name)[0]}_pred.png", width=900))
 """)
 
