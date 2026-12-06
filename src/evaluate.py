@@ -98,13 +98,17 @@ def plot_history(hist_csv, path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--data", default="data/processed")
-    ap.add_argument("--out", default="outputs")
+    ap.add_argument("--model_dir", default=None,
+                    help="folder with best/ckpt + train_config.json (default: --out)")
+    ap.add_argument("--out", default="outputs", help="where reports and plots are written")
     ap.add_argument("--split", default="test", choices=["val", "test"])
     ap.add_argument("--tta", action="store_true")
     args = ap.parse_args()
+    args.model_dir = args.model_dir or args.out
+    os.makedirs(args.out, exist_ok=True)
 
     rows, meta = read_manifest(args.data)
-    model, cfg = load_model(args.out)
+    model, cfg = load_model(args.model_dir)
     ds = make_dataset(rows[args.split], meta, cfg.get("size", 224), 32)
 
     results = {}
@@ -130,7 +134,7 @@ def main():
                        f"{args.split} set - acc {results[tag]['accuracy']:.2%} ({tag})")
         plot_roc(y, p, os.path.join(args.out, f"roc_curves_{tag}.png"))
 
-    plot_history(os.path.join(args.out, "history.csv"),
+    plot_history(os.path.join(args.model_dir, "history.csv"),
                  os.path.join(args.out, "training_curves.png"))
     with open(os.path.join(args.out, f"{args.split}_metrics.json"), "w") as f:
         json.dump(results, f, indent=2)
